@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rompecabezas para Anny ❤️</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: radial-gradient(circle at center, #1f0a24, #09050d);
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        h1 {
+            font-size: 2rem;
+            text-shadow: 0 0 15px #ff4d6d;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #ffb3c1;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+            text-align: center;
+        }
+
+        .puzzle-container {
+            display: grid;
+            grid-template-columns: repeat(3, 100px);
+            grid-template-rows: repeat(3, 100px);
+            gap: 4px;
+            background: rgba(255, 77, 109, 0.2);
+            padding: 8px;
+            border-radius: 15px;
+            border: 2px solid #ff4d6d;
+            box-shadow: 0 0 25px rgba(255, 77, 109, 0.4);
+            margin-bottom: 20px;
+        }
+
+        .piece {
+            width: 100px;
+            height: 100px;
+            background-size: 300px 300px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .piece:hover {
+            transform: scale(1.03);
+            z-index: 2;
+        }
+
+        .piece.empty {
+            background: rgba(255, 255, 255, 0.05) !important;
+            border: 1px dashed rgba(255, 143, 175, 0.4);
+            cursor: default;
+        }
+
+        #mensaje {
+            font-size: 1.2rem;
+            color: #ff8fab;
+            min-height: 30px;
+            margin-bottom: 15px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        button, .back-btn {
+            background: #ff4d6d;
+            color: white;
+            border: none;
+            padding: 10px 22px;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+            box-shadow: 0 0 15px rgba(255, 77, 109, 0.4);
+            transition: transform 0.2s, background 0.2s;
+        }
+
+        button:hover, .back-btn:hover {
+            background: #ff1e56;
+            transform: scale(1.05);
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid #ff4d6d;
+        }
+
+        .mini-heart {
+            position: fixed;
+            color: #ff4d6d;
+            font-size: 18px;
+            pointer-events: none;
+            user-select: none;
+            transition: all 1s ease-out;
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Arma nuestro recuerdo 🧩❤️</h1>
+    <p class="subtitle">Haz clic en una pieza junto al espacio vacío para moverla</p>
+
+    <div id="mensaje"></div>
+
+    <div class="puzzle-container" id="board"></div>
+
+    <div class="controls">
+        <button onclick="mezclar()">Mezclar de nuevo 🔄</button>
+        <a href="index.html" class="back-btn">Volver al inicio</a>
+    </div>
+
+    <script>
+        const imagenUrl = 'puzzle.jpeg'; 
+        
+        const board = document.getElementById('board');
+        const mensaje = document.getElementById('mensaje');
+        let estado = [0, 1, 2, 3, 4, 5, 6, 7, ];
+
+        function dibujarTablero() {
+            board.innerHTML = '';
+            estado.forEach((valor, indice) => {
+                const tile = document.createElement('div');
+                tile.classList.add('piece');
+
+                if (valor === 8) {
+                    tile.classList.add('empty');
+                } else {
+                    tile.style.backgroundImage = `url('${imagenUrl}')`;
+                    const fila = Math.floor(valor / 3);
+                    const col = valor % 3;
+                    tile.style.backgroundPosition = `-${col * 100}px -${fila * 100}px`;
+                    tile.onclick = () => moverPieza(indice);
+                }
+
+                board.appendChild(tile);
+            });
+        }
+
+        function moverPieza(indice) {
+            const indiceVacio = estado.indexOf(8);
+            const filaActual = Math.floor(indice / 3);
+            const colActual = indice % 3;
+            const filaVacia = Math.floor(indiceVacio / 3);
+            const colVacia = indiceVacio % 3;
+
+            const esAdyacente = (Math.abs(filaActual - filaVacia) + Math.abs(colActual - colVacia)) === 1;
+
+            if (esAdyacente) {
+                [estado[indice], estado[indiceVacio]] = [estado[indiceVacio], estado[indice]];
+                dibujarTablero();
+                verificarVictoria();
+            }
+        }
+
+        function mezclar() {
+            mensaje.textContent = '';
+            estado = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+            for (let i = 0; i < 100; i++) {
+                const indiceVacio = estado.indexOf(8);
+                const vecinos = [];
+                const fila = Math.floor(indiceVacio / 3);
+                const col = indiceVacio % 3;
+
+                if (fila > 0) vecinos.push(indiceVacio - 3);
+                if (fila < 2) vecinos.push(indiceVacio + 3);
+                if (col > 0) vecinos.push(indiceVacio - 1);
+                if (col < 2) vecinos.push(indiceVacio + 1);
+
+                const randomVecino = vecinos[Math.floor(Math.random() * vecinos.length)];
+                [estado[indiceVacio], estado[randomVecino]] = [estado[randomVecino], estado[indiceVacio]];
+            }
+            dibujarTablero();
+        }
+
+       function verificarVictoria() {
+            const gano = estado.every((val, index) => val === index);
+            if (gano) {
+                mensaje.textContent = '¡Lo armaste, mi amor! Te amo muchísimo ❤️✨';
+                const piezas = document.querySelectorAll('.piece');
+                piezas[8].classList.remove('empty');
+                piezas[8].style.backgroundImage = `url('${imagenUrl}')`;
+                const fila = Math.floor(8 / 3);
+                const col = 8 % 3;
+                piezas[8].style.backgroundPosition = `-${col * 100}px -${fila * 100}px`;
+            }
+        }
+
+        window.addEventListener('mousemove', (e) => {
+            if (Math.random() < 0.25) {
+                const heart = document.createElement('div');
+                heart.innerHTML = '❤️';
+                heart.classList.add('mini-heart');
+                heart.style.left = `${e.clientX}px`;
+                heart.style.top = `${e.clientY}px`;
+                document.body.appendChild(heart);
+
+                setTimeout(() => {
+                    heart.style.transform = 'translateY(-70px) scale(1.4)';
+                    heart.style.opacity = '0';
+                }, 20);
+
+                setTimeout(() => {
+                    heart.remove();
+                }, 1000);
+            }
+        });
+
+        mezclar();
+    </script>
+</body>
+</html>

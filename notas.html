@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ábrela cuando... ❤️</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: radial-gradient(circle at top, #1f0a24, #09050d);
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 35px 20px;
+            overflow-x: hidden;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            text-shadow: 0 0 15px #ff4d6d;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #ffb3c1;
+            margin-bottom: 30px;
+            font-size: 0.95rem;
+            text-align: center;
+        }
+
+        .notes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            width: 100%;
+            max-width: 850px;
+            margin-bottom: 30px;
+        }
+
+        .note-card {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 77, 109, 0.4);
+            border-radius: 16px;
+            padding: 25px 20px;
+            text-align: center;
+            cursor: pointer;
+            backdrop-filter: blur(8px);
+            transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+        }
+
+        .note-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 10px 25px rgba(255, 77, 109, 0.4);
+            border-color: #ff4d6d;
+        }
+
+        .note-icon {
+            font-size: 2.5rem;
+            margin-bottom: 12px;
+        }
+
+        .note-card h3 {
+            color: #ff8fab;
+            font-size: 1.15rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: 2000;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-card {
+            background: linear-gradient(145deg, #240c29, #120616);
+            border: 2px solid #ff4d6d;
+            border-radius: 20px;
+            padding: 30px 25px;
+            max-width: 440px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 0 35px rgba(255, 77, 109, 0.6);
+            animation: popIn 0.25s ease-out;
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.85); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-card h2 {
+            color: #ff8fab;
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+        }
+
+        .modal-card p {
+            color: #ffe5ec;
+            line-height: 1.65;
+            font-size: 1rem;
+            margin-bottom: 22px;
+        }
+
+        .close-btn, .back-btn {
+            background: #ff4d6d;
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+            box-shadow: 0 0 15px rgba(255, 77, 109, 0.4);
+            transition: transform 0.2s, background 0.2s;
+        }
+
+        .close-btn:hover, .back-btn:hover {
+            background: #ff1e56;
+            transform: scale(1.05);
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid #ff4d6d;
+        }
+
+        .mini-heart {
+            position: fixed;
+            color: #ff4d6d;
+            font-size: 18px;
+            pointer-events: none;
+            user-select: none;
+            transition: all 1s ease-out;
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Ábrela cuando... 💌✨</h1>
+    <p class="subtitle">Elige el sobre según cómo te sientas hoy, mi amor</p>
+
+    <div class="notes-grid" id="notes-grid"></div>
+
+    <a href="index.html" class="back-btn">Volver al inicio</a>
+
+    <div class="modal" id="modal" onclick="cerrarModal(event)">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <div id="modal-icon" style="font-size: 3rem; margin-bottom: 10px;"></div>
+            <h2 id="modal-title"></h2>
+            <p id="modal-text"></p>
+            <button class="close-btn" onclick="cerrarModal()">Guardar en mi corazón ❤️</button>
+        </div>
+    </div>
+
+    <script>
+        const notas = [
+            {
+                icono: "📚",
+                titulo: "cuando estés estresada por la uni",
+                mensaje: "Respira hondo, mi chaparra inteligente. Sé que le estás echando todas las ganas del mundo y estoy súper orgulloso de ti. Cada esfuerzo nos acerca más a graduarnos y cumplir nuestro sueño de tener nuestra camioneta y nuestro rancho o montaña lo que tu quieras angel mio❤️‍🩹. Si puedes conmigo puedes con todo."
+            },
+            {
+                icono: "🥺",
+                titulo: "cuando me extrañes mucho",
+                mensaje: "Cierra los ojos e imagina que te estoy abrazando fuerte y acariciándote el pelo como tanto te gusta. Aunque no esté pegado a ti en este segundo, siempre estás en mi mente. Mándame un mensaje y voy corriendo a darte besos."
+            },
+            {
+                icono: "😤",
+                titulo: "cuando te haya hecho enojar",
+                mensaje: "Perdóname si a veces soy un desastre, amor. Jamás quiero verte triste ni enojada conmigo. Te prometo escucharte, abrazarte hasta que se te pase el coraje y compensártelo con un abrazo demasiado fuerte y juro amarte siempre que me lo permitas y muchos cariñitos."
+            },
+            {
+                icono: "🌙",
+                titulo: "cuando no puedas dormir",
+                mensaje: "Acuérdate de aquella noche del 20 de noviembre a las 9:24 PM bajo la luna en la playa, cuando tronó esa ola mientras nos besábamos. Que ese recuerdo te abrace y te dé toda la paz del mundo esta noche. Descansa, mi ángel."
+            },
+            {
+                icono: "✨",
+                titulo: "si necesites recordar cuánto te amo",
+                mensaje: "Eres lo mejor que me ha pasado en la vida, Anny. Me encanta tu risa, tus besos, tu presencia y todo lo que eres. Quiero que nuestra historia sea un libro sin final y ser siempre el hombre que tú deseas y quieras para tu vida angel mio."
+            },
+            {
+                icono: "🛻",
+                titulo: "si me permites soñar con nuestro futuro",
+                mensaje: "Visualízanos ya graduados, casados, subiéndonos a nuestra camioneta rumbo a nuestro rancho, lejos del ruido, poniendo nuestras canciones favoritas a todo volumen. Todo eso lo vamos a construir juntos, tener muchas aventuras juntos."
+            }
+        ];
+
+        const grid = document.getElementById('notes-grid');
+
+        notas.forEach((nota) => {
+            const card = document.createElement('div');
+            card.classList.add('note-card');
+            card.innerHTML = `
+                <div class="note-icon">${nota.icono}</div>
+                <h3>${nota.titulo}</h3>
+            `;
+            card.onclick = () => abrirModal(nota);
+            grid.appendChild(card);
+        });
+
+        function abrirModal(nota) {
+            document.getElementById('modal-icon').textContent = nota.icono;
+            document.getElementById('modal-title').textContent = "Ábrela cuando" + nota.titulo.replace("...", " ");
+            document.getElementById('modal-text').textContent = nota.mensaje;
+            document.getElementById('modal').classList.add('active');
+        }
+
+        function cerrarModal() {
+            document.getElementById('modal').classList.remove('active');
+        }
+
+        window.addEventListener('mousemove', (e) => {
+            if (Math.random() < 0.25) {
+                const heart = document.createElement('div');
+                heart.innerHTML = '❤️';
+                heart.classList.add('mini-heart');
+                heart.style.left = `${e.clientX}px`;
+                heart.style.top = `${e.clientY}px`;
+                document.body.appendChild(heart);
+                setTimeout(() => {
+                    heart.style.transform = 'translateY(-70px) scale(1.4)';
+                    heart.style.opacity = '0';
+                }, 20);
+                setTimeout(() => heart.remove(), 1000);
+            }
+        });
+    </script>
+</body>
+</html>

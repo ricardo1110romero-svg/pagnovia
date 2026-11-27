@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cápsula del Tiempo ❤️⏳</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: radial-gradient(circle at top, #1f0a24, #09050d);
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 35px 20px;
+            overflow-x: hidden;
+        }
+
+        h1 {
+            font-size: 2.1rem;
+            text-shadow: 0 0 15px #ff4d6d;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #ffb3c1;
+            margin-bottom: 25px;
+            font-size: 0.95rem;
+            text-align: center;
+        }
+
+        .form-card {
+            width: 100%;
+            max-width: 500px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid #ff4d6d;
+            border-radius: 18px;
+            padding: 22px;
+            box-shadow: 0 10px 25px rgba(255, 77, 109, 0.25);
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            color: #ffb3c1;
+            margin-bottom: 5px;
+        }
+
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 77, 109, 0.45);
+            background: rgba(20, 8, 25, 0.9);
+            color: white;
+            font-family: inherit;
+        }
+
+        .save-btn, .back-btn {
+            background: #ff4d6d;
+            color: white;
+            border: none;
+            padding: 11px 22px;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+            box-shadow: 0 0 15px rgba(255, 77, 109, 0.4);
+            transition: transform 0.2s, background 0.2s;
+        }
+
+        .save-btn {
+            width: 100%;
+            margin-top: 6px;
+        }
+
+        .save-btn:hover, .back-btn:hover {
+            background: #ff1e56;
+            transform: scale(1.03);
+        }
+
+        .goals-list {
+            width: 100%;
+            max-width: 500px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 25px;
+        }
+
+        .goal-item {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 143, 175, 0.35);
+            border-radius: 15px;
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            transition: all 0.3s;
+        }
+
+        .goal-item.completed {
+            border-color: #2ecc71;
+            background: rgba(46, 204, 113, 0.12);
+        }
+
+        .goal-item.completed .goal-text {
+            text-decoration: line-through;
+            color: #b7e4c7;
+        }
+
+        .goal-badge {
+            display: inline-block;
+            font-size: 0.8rem;
+            font-weight: bold;
+            background: rgba(255, 77, 109, 0.25);
+            color: #ffb3c1;
+            padding: 4px 11px;
+            border-radius: 12px;
+            margin-bottom: 6px;
+        }
+
+        .goal-text {
+            font-size: 1rem;
+            line-height: 1.4;
+            color: #fff;
+            margin-bottom: 6px;
+        }
+
+        .goal-date {
+            font-size: 0.78rem;
+            color: #d8a7b1;
+        }
+
+        .goal-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .icon-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 77, 109, 0.4);
+            color: white;
+            border-radius: 8px;
+            padding: 6px 10px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .icon-btn:hover {
+            background: #ff4d6d;
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid #ff4d6d;
+        }
+
+        .mini-heart {
+            position: fixed;
+            color: #ff4d6d;
+            font-size: 18px;
+            pointer-events: none;
+            user-select: none;
+            transition: all 1s ease-out;
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Nuestra Cápsula del Tiempo ⏳❤️</h1>
+    <p class="subtitle">Escribamos nuestras metas, sueños y promesas para irlos tachando juntos</p>
+
+    <div class="form-card">
+        <div class="form-group">
+            <label>Título de la meta o recuerdo</label>
+            <input type="text" id="titulo-meta" placeholder="Escribe el título que tú quieras...">
+        </div>
+        <div class="form-group">
+            <label>¿Qué meta o deseo queremos guardar?</label>
+            <textarea id="meta-texto" rows="2" placeholder="Escribe aquí los detalles..."></textarea>
+        </div>
+        <div class="form-group">
+            <label>¿Quién lo escribe?</label>
+            <input type="text" id="autor" placeholder="Ej. Tu niño / Anny">
+        </div>
+        <button class="save-btn" onclick="agregarMeta()">Guardar en la cápsula ✨</button>
+    </div>
+
+    <div class="goals-list" id="goals-list"></div>
+
+    <a href="index.html" class="back-btn">Volver al inicio</a>
+
+    <script>
+        let metas = JSON.parse(localStorage.getItem('capsulaAnnyLibre')) || [];
+
+        function renderizarMetas() {
+            const list = document.getElementById('goals-list');
+            list.innerHTML = '';
+
+            if (metas.length === 0) {
+                list.innerHTML = `<p style="text-align:center; color:#d8a7b1; font-size:0.9rem;">Aún no hay metas guardadas. ¡Escribe la primera arriba! ❤️</p>`;
+                return;
+            }
+
+            metas.forEach((m, index) => {
+                const item = document.createElement('div');
+                item.classList.add('goal-item');
+                if (m.cumplida) item.classList.add('completed');
+
+                item.innerHTML = `
+                    <div>
+                        <div class="goal-badge">${m.titulo}</div>
+                        <div class="goal-text">${m.texto}</div>
+                        <div class="goal-date">Escrito por: ${m.autor} • ${m.fecha}</div>
+                    </div>
+                    <div class="goal-actions">
+                        <button class="icon-btn" onclick="toggleCumplida(${index})" title="Marcar como cumplida">
+                            ${m.cumplida ? '✅' : '⬜'}
+                        </button>
+                        <button class="icon-btn" onclick="borrarMeta(${index})" title="Eliminar">🗑️</button>
+                    </div>
+                `;
+                list.appendChild(item);
+            });
+
+            localStorage.setItem('capsulaAnnyLibre', JSON.stringify(metas));
+        }
+
+        function agregarMeta() {
+            const titulo = document.getElementById('titulo-meta').value.trim();
+            const texto = document.getElementById('meta-texto').value.trim();
+            const autor = document.getElementById('autor').value.trim() || 'Nosotros';
+
+            if (!titulo || !texto) {
+                alert('Escribe un título y la meta o deseo que quieres guardar.');
+                return;
+            }
+
+            const fecha = new Date().toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' });
+
+            metas.unshift({
+                titulo,
+                texto,
+                autor,
+                fecha,
+                cumplida: false
+            });
+
+            document.getElementById('titulo-meta').value = '';
+            document.getElementById('meta-texto').value = '';
+            renderizarMetas();
+        }
+
+        function toggleCumplida(index) {
+            metas[index].cumplida = !metas[index].cumplida;
+            renderizarMetas();
+        }
+
+        function borrarMeta(index) {
+            metas.splice(index, 1);
+            renderizarMetas();
+        }
+
+        window.addEventListener('mousemove', (e) => {
+            if (Math.random() < 0.25) {
+                const heart = document.createElement('div');
+                heart.innerHTML = '❤️';
+                heart.classList.add('mini-heart');
+                heart.style.left = `${e.clientX}px`;
+                heart.style.top = `${e.clientY}px`;
+                document.body.appendChild(heart);
+                setTimeout(() => {
+                    heart.style.transform = 'translateY(-70px) scale(1.4)';
+                    heart.style.opacity = '0';
+                }, 20);
+                setTimeout(() => heart.remove(), 1000);
+            }
+        });
+
+        renderizarMetas();
+    </script>
+</body>
+</html>

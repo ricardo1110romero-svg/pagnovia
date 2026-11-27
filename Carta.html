@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carta para Anny ❤️</title>
+    <style>
+        body {
+            margin: 0;
+            background: radial-gradient(circle at center, #1f0a24, #09050d);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+        }
+
+        .envelope-wrapper {
+            position: relative;
+            width: 340px;
+            height: 230px;
+            background: #c9184a;
+            border-radius: 10px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: transform 0.3s;
+        }
+
+        .envelope-wrapper:hover {
+            transform: scale(1.02);
+        }
+
+        .flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 170px solid transparent;
+            border-right: 170px solid transparent;
+            border-top: 130px solid #ff4d6d;
+            transform-origin: top;
+            transition: transform 0.6s ease;
+            z-index: 4;
+        }
+
+        .envelope-wrapper.open .flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        .pocket {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 170px solid #ff758f;
+            border-right: 170px solid #ff758f;
+            border-bottom: 115px solid #ff8fab;
+            border-top: 115px solid transparent;
+            border-radius: 0 0 10px 10px;
+            z-index: 3;
+        }
+
+        .letter {
+            position: absolute;
+            bottom: 10px;
+            width: 300px;
+            height: 200px;
+            background: #fff0f3;
+            color: #333;
+            border-radius: 8px;
+            padding: 25px 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transition: transform 0.7s ease, height 0.7s ease;
+            z-index: 2;
+            overflow-y: auto;
+            text-align: left;
+        }
+
+        .envelope-wrapper.open .letter {
+            transform: translateY(-110px);
+            height: 310px;
+            z-index: 5;
+        }
+
+        .letter h3 {
+            color: #c9184a;
+            margin-bottom: 12px;
+            font-size: 1.3rem;
+        }
+
+        .letter p {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: #4a4a4a;
+            white-space: pre-line;
+        }
+
+        .hint-text {
+            position: absolute;
+            bottom: -45px;
+            color: #ffb3c1;
+            font-size: 0.95rem;
+            width: 100%;
+            text-align: center;
+            letter-spacing: 1px;
+        }
+
+        .back-btn {
+            margin-top: 50px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid #ff4d6d;
+            padding: 10px 25px;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+            box-shadow: 0 0 15px rgba(255, 77, 109, 0.4);
+            transition: transform 0.2s, background 0.2s;
+        }
+
+        .back-btn:hover {
+            background: #ff4d6d;
+            transform: scale(1.05);
+        }
+
+        .mini-heart {
+            position: fixed;
+            color: #ff4d6d;
+            font-size: 18px;
+            pointer-events: none;
+            user-select: none;
+            transition: all 1s ease-out;
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="envelope-wrapper" id="sobre" onclick="toggleSobre()">
+        <div class="flap"></div>
+        <div class="pocket"></div>
+        <div class="letter">
+            <h3>Para Anny ❤️</h3>
+            <p>Hola mi chaparra hermosa neta te amo con toda mi vida si no te lo hago saber o demostrar  amor por favor dimelo lo siento si algun dia te hago enojar demaciado pero conmigo siempre vas a reir, abrazarnme, besarme y todas esas cosas juntos amorcito tu sabes que me tienes locamente enamorado incluso por solo escribirte esto y hacerte esto jaskjaksj amor la vdd me gustas demaciado quiero que nuestra historia sea un libro donde nunca lleguemos a un final solo quiero que nosotros seamos nosotros mismos mi angel mio tu eres lo mejor que me ha pasado contigo de vdd te amo y gracias por querer y amar a este desastre quiero ser en quien tu confies y ser el hombre que tu deseas amor con amor tu niño❤️‍🩹</p>
+        </div>
+        <div class="hint-text" id="textoAyuda">Haz clic en el sobre para abrirlo y llevarte una sorpresa amorcito✨</div>
+    </div>
+
+    <a href="index.html" class="back-btn">Volver al inicio</a>
+
+    <script>
+    window.addEventListener('mousemove', (e) => {
+        if (Math.random() < 0.25) {
+            const heart = document.createElement('div');
+            heart.innerHTML = '❤️';
+            heart.classList.add('mini-heart');
+            heart.style.left = `${e.clientX}px`;
+            heart.style.top = `${e.clientY}px`;
+            document.body.appendChild(heart);
+
+            setTimeout(() => {
+                heart.style.transform = 'translateY(-70px) scale(1.4)';
+                heart.style.opacity = '0';
+            }, 20);
+
+            setTimeout(() => {
+                heart.remove();
+            }, 1000);
+        }
+    });
+    </script>
+
+    <script>
+        const sobre = document.getElementById('sobre');
+        const textoAyuda = document.getElementById('textoAyuda');
+
+        function toggleSobre() {
+            sobre.classList.toggle('open');
+            if (sobre.classList.contains('open')) {
+                textoAyuda.textContent = "Haz clic de nuevo para guardar la carta";
+            } else {
+                textoAyuda.textContent = "Haz clic en el sobre para abrirlo ✨";
+            }
+        }
+    </script>
+
+</body>
+</html>

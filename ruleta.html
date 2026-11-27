@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ruleta de Pareja ❤️</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: radial-gradient(circle at center, #1f0a24, #09050d);
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 30px 20px;
+            overflow-x: hidden;
+        }
+
+        h1 {
+            font-size: 2.1rem;
+            text-shadow: 0 0 15px #ff4d6d;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #ffb3c1;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+            text-align: center;
+        }
+
+        .wheel-wrapper {
+            position: relative;
+            width: 310px;
+            height: 310px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .pointer {
+            position: absolute;
+            top: -14px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 14px solid transparent;
+            border-right: 14px solid transparent;
+            border-top: 26px solid #fff0f3;
+            filter: drop-shadow(0 0 8px #ff4d6d);
+            z-index: 10;
+        }
+
+        canvas {
+            border-radius: 50%;
+            border: 4px solid #ff4d6d;
+            box-shadow: 0 0 30px rgba(255, 77, 109, 0.5);
+            transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+        }
+
+        #resultado {
+            min-height: 36px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #ff8fab;
+            margin-bottom: 18px;
+            text-align: center;
+            padding: 0 10px;
+        }
+
+        button, .back-btn {
+            background: #ff4d6d;
+            color: white;
+            border: none;
+            padding: 11px 24px;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+            box-shadow: 0 0 15px rgba(255, 77, 109, 0.4);
+            transition: transform 0.2s, background 0.2s;
+        }
+
+        button:hover:not(:disabled), .back-btn:hover {
+            background: #ff1e56;
+            transform: scale(1.05);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .options-panel {
+            width: 100%;
+            max-width: 440px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 77, 109, 0.35);
+            border-radius: 18px;
+            padding: 20px;
+            margin: 22px 0;
+        }
+
+        .options-panel h3 {
+            color: #ff8fab;
+            margin-bottom: 12px;
+            font-size: 1.1rem;
+            text-align: center;
+        }
+
+        .add-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .add-row input {
+            flex: 1;
+            padding: 10px 14px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 77, 109, 0.5);
+            background: rgba(255, 255, 255, 0.08);
+            color: white;
+            font-family: inherit;
+        }
+
+        .tags-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .tag {
+            background: rgba(255, 77, 109, 0.2);
+            border: 1px solid rgba(255, 143, 175, 0.4);
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tag span {
+            cursor: pointer;
+            color: #ff8fab;
+            font-weight: bold;
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid #ff4d6d;
+        }
+
+        .mini-heart {
+            position: fixed;
+            color: #ff4d6d;
+            font-size: 18px;
+            pointer-events: none;
+            user-select: none;
+            transition: all 1s ease-out;
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Ruleta de Citas y Mimos 🎡❤️</h1>
+    <p class="subtitle">Gírala para decidir qué hacemos hoy o agrega tus propias opciones</p>
+
+    <div class="wheel-wrapper">
+        <div class="pointer"></div>
+        <canvas id="wheel" width="300" height="300"></canvas>
+    </div>
+
+    <div id="resultado">¡Presiona girar! ✨</div>
+
+    <button id="spin-btn" onclick="girarRuleta()">Girar Ruleta 🎯</button>
+
+    <div class="options-panel">
+        <h3>Personalizar opciones de la ruleta ✍️</h3>
+        <div class="add-row">
+            <input type="text" id="nueva-opcion" placeholder="Ej. Ir por un elote, ver peli...">
+            <button onclick="agregarOpcion()" style="padding: 8px 16px;">+</button>
+        </div>
+        <div class="tags-list" id="tags-list"></div>
+    </div>
+
+    <a href="index.html" class="back-btn">Volver al inicio</a>
+
+    <script>
+        const opcionesDefault = [
+            "Ir por un Fuzetea 🍓",
+            "Tarde de pelis y abrazos 🎬",
+            "Acariciarte el pelo 15 min ✨",
+            "Cita en la playa de noche 🌙",
+            "Cantar nuestras canciones 🎶",
+            "Beso largo de película 💋",
+            "Comer algo rico juntos 🌮",
+            "Masajito relajante 💆‍♀️"
+        ];
+
+        let opciones = JSON.parse(localStorage.getItem('ruletaAnny')) || opcionesDefault;
+        const canvas = document.getElementById('wheel');
+        const ctx = canvas.getContext('2d');
+        const spinBtn = document.getElementById('spin-btn');
+        const resultadoEl = document.getElementById('resultado');
+
+        let anguloActual = 0;
+        let girando = false;
+
+        const colores = ['#ff4d6d', '#c9184a', '#a4133c', '#ff758f', '#800f2f', '#590d22'];
+
+        function dibujarRuleta() {
+            const num = opciones.length;
+            const arc = (2 * Math.PI) / num;
+            ctx.clearRect(0, 0, 300, 300);
+
+            for (let i = 0; i < num; i++) {
+                const angulo = i * arc;
+                ctx.beginPath();
+                ctx.fillStyle = colores[i % colores.length];
+                ctx.moveTo(150, 150);
+                ctx.arc(150, 150, 148, angulo, angulo + arc);
+                ctx.fill();
+                ctx.strokeStyle = '#1f0a24';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.save();
+                ctx.translate(150, 150);
+                ctx.rotate(angulo + arc / 2);
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 12px Segoe UI, sans-serif';
+                const texto = opciones[i].length > 20 ? opciones[i].substring(0, 18) + '...' : opciones[i];
+                ctx.fillText(texto, 135, 4);
+                ctx.restore();
+            }
+        }
+
+        function girarRuleta() {
+            if (girando || opciones.length < 2) return;
+            girando = true;
+            spinBtn.disabled = true;
+            resultadoEl.textContent = "Girando... 💫";
+
+            const giroExtra = 1800 + Math.floor(Math.random() * 1800);
+            anguloActual += giroExtra;
+            canvas.style.transform = `rotate(${anguloActual}deg)`;
+
+            setTimeout(() => {
+                const gradosFinales = anguloActual % 360;
+                const arcGrados = 360 / opciones.length;
+                const anguloPuntero = (270 - gradosFinales + 360) % 360;
+                const indiceGanador = Math.floor(anguloPuntero / arcGrados);
+
+                resultadoEl.textContent = `🎉 Tocó: ${opciones[indiceGanador]}`;
+                girando = false;
+                spinBtn.disabled = false;
+            }, 4050);
+        }
+
+        function renderizarEtiquetas() {
+            const list = document.getElementById('tags-list');
+            list.innerHTML = '';
+            opciones.forEach((op, index) => {
+                const tag = document.createElement('div');
+                tag.classList.add('tag');
+                tag.innerHTML = `${op} <span onclick="eliminarOpcion(${index})">&times;</span>`;
+                list.appendChild(tag);
+            });
+            localStorage.setItem('ruletaAnny', JSON.stringify(opciones));
+            dibujarRuleta();
+        }
+
+        function agregarOpcion() {
+            const input = document.getElementById('nueva-opcion');
+            const valor = input.value.trim();
+            if (!valor) return;
+            opciones.push(valor);
+            input.value = '';
+            renderizarEtiquetas();
+        }
+
+        function eliminarOpcion(index) {
+            if (opciones.length <= 2) {
+                alert("Debe haber al menos 2 opciones en la ruleta.");
+                return;
+            }
+            opciones.splice(index, 1);
+            renderizarEtiquetas();
+        }
+
+        window.addEventListener('mousemove', (e) => {
+            if (Math.random() < 0.25) {
+                const heart = document.createElement('div');
+                heart.innerHTML = '❤️';
+                heart.classList.add('mini-heart');
+                heart.style.left = `${e.clientX}px`;
+                heart.style.top = `${e.clientY}px`;
+                document.body.appendChild(heart);
+                setTimeout(() => {
+                    heart.style.transform = 'translateY(-70px) scale(1.4)';
+                    heart.style.opacity = '0';
+                }, 20);
+                setTimeout(() => heart.remove(), 1000);
+            }
+        });
+
+        renderizarEtiquetas();
+    </script>
+</body>
+</html>

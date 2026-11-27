@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trivia de Nosotros ❤️</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: radial-gradient(circle at center, #1f0a24, #09050d);
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            text-shadow: 0 0 15px #ff4d6d;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .quiz-container {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 77, 109, 0.4);
+            border-radius: 20px;
+            padding: 30px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            text-align: center;
+            z-index: 10;
+        }
+
+        .category-badge {
+            display: inline-block;
+            background: rgba(255, 77, 109, 0.25);
+            border: 1px solid #ff4d6d;
+            color: #ffb3c1;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+        }
+
+        .question {
+            font-size: 1.3rem;
+            margin-bottom: 25px;
+            line-height: 1.4;
+            color: #fff;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 143, 175, 0.3);
+            color: white;
+            padding: 14px 20px;
+            border-radius: 12px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            text-align: left;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: rgba(255, 77, 109, 0.3);
+            border-color: #ff4d6d;
+            transform: translateX(5px);
+        }
+
+        .option-btn.correct {
+            background: rgba(46, 204, 113, 0.3);
+            border-color: #2ecc71;
+        }
+
+        .option-btn.wrong {
+            background: rgba(231, 76, 60, 0.3);
+            border-color: #e74c3c;
+        }
+
+        .challenge-box {
+            background: linear-gradient(135deg, rgba(255, 77, 109, 0.2), rgba(201, 24, 74, 0.3));
+            border: 1px dashed #ff8fab;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .challenge-box h3 {
+            color: #ff8fab;
+            margin-bottom: 10px;
+        }
+
+        .next-btn, .back-btn {
+            margin-top: 20px;
+            background: #ff4d6d;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            box-shadow: 0 0 15px rgba(255, 77, 109, 0.4);
+            transition: transform 0.2s, background 0.2s;
+        }
+
+        .next-btn:hover, .back-btn:hover {
+            background: #ff1e56;
+            transform: scale(1.05);
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid #ff4d6d;
+            margin-top: 25px;
+        }
+
+        .progress {
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: #ffb3c1;
+        }
+
+        .mini-heart {
+            position: fixed;
+            color: #ff4d6d;
+            font-size: 18px;
+            pointer-events: none;
+            user-select: none;
+            transition: all 1s ease-out;
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>¿Cuánto sabes de nosotros? 💖</h1>
+
+    <div class="quiz-container" id="quiz-box">
+        <div class="category-badge" id="categoria">Cargando...</div>
+        <div class="question" id="pregunta"></div>
+        <div class="options" id="opciones"></div>
+        <button class="next-btn" id="btn-siguiente" style="display: none;" onclick="siguientePregunta()">Siguiente ➡️</button>
+        <div class="progress" id="progreso"></div>
+    </div>
+
+    <a href="index.html" class="back-btn">Volver al inicio</a>
+
+    <script>
+        const preguntas = [
+            {
+                categoria: "Nuestros Recuerdos 🌙",
+                tipo: "pregunta",
+                pregunta: "¿A qué hora exacta te pedí que fueras mi novia bajo la luna en la playa?",
+                opciones: ["A las 9:15 PM", "A las 9:24 PM", "A las 10:00 PM", "A las 8:45 PM"],
+                correcta: 1
+            },
+            {
+                categoria: "Cosas que le encantan a Anny 🍓",
+                tipo: "pregunta",
+                pregunta: "¿Cuál es la bebida favorita de Anny?",
+                opciones: ["Fuzetea de frutos rojos", "Jugo de naranja", "Fuzetea de durazno", "Malteada de fresa"],
+                correcta: 0
+            },
+            {
+                categoria: "Momento de película 🌊",
+                tipo: "pregunta",
+                pregunta: "¿Qué pasó justo en el momento en que nos dimos ese beso en la playa?",
+                opciones: ["Empezó a llover", "Pasó una estrella fugaz", "Tronó una ola", "Cantaron los pájaros"],
+                correcta: 2
+            },
+            {
+                categoria: "Ronda de Reto 🔥",
+                tipo: "reto",
+                titulo: "¡RETOS EN VIVO!",
+                descripcion: "Te reto a darme un abrazo largo y un beso que dure 9 segundos completos (ni uno menos ⏱️❤️)."
+            },
+            {
+                categoria: "Nuestros Planes a Futuro 🛻",
+                tipo: "pregunta",
+                pregunta: "¿Cuál es nuestro plan después de graduarnos de la uni y casarnos?",
+                opciones: [
+                    "Vivir en un departamento en el centro",
+                    "Vivir alejados en un rancho y tener una camioneta",
+                    "Mudarnos a otro país",
+                    "Viajar en crucero todo el año"
+                ],
+                correcta: 1
+            },
+            {
+                categoria: "Mimos favoritos ✨",
+                tipo: "pregunta",
+                pregunta: "Además de mis besos, mi presencia y mis abrazos, ¿qué más le encanta a Anny?",
+                opciones: ["Que le hagan cosquillas", "Que le acaricien el pelo", "Que le canten", "Que le den masajes en los pies"],
+                correcta: 1
+            },
+            {
+                categoria: "Fechas Especiales 📅",
+                tipo: "pregunta",
+                pregunta: "¿Qué día celebramos nuestro aniversario?",
+                opciones: ["20 de noviembre", "14 de febrero", "20 de octubre", "15 de noviembre"],
+                correcta: 0
+            }
+        ];
+
+        let indiceActual = 0;
+        let puntuacion = 0;
+
+        const categoriaEl = document.getElementById('categoria');
+        const preguntaEl = document.getElementById('pregunta');
+        const opcionesEl = document.getElementById('opciones');
+        const btnSiguiente = document.getElementById('btn-siguiente');
+        const progresoEl = document.getElementById('progreso');
+        const quizBox = document.getElementById('quiz-box');
+
+        function cargarPregunta() {
+            btnSiguiente.style.display = 'none';
+            opcionesEl.innerHTML = '';
+            const actual = preguntas[indiceActual];
+
+            categoriaEl.textContent = actual.categoria;
+            progresoEl.textContent = `Tarjeta ${indiceActual + 1} de ${preguntas.length}`;
+
+            if (actual.tipo === "reto") {
+                preguntaEl.innerHTML = `
+                    <div class="challenge-box">
+                        <h3>${actual.titulo}</h3>
+                        <p>${actual.descripcion}</p>
+                    </div>
+                `;
+                btnSiguiente.textContent = "¡Reto cumplido! Continuar ❤️";
+                btnSiguiente.style.display = 'inline-block';
+            } else {
+                btnSiguiente.textContent = "Siguiente ➡️";
+                preguntaEl.textContent = actual.pregunta;
+                actual.opciones.forEach((opcion, index) => {
+                    const btn = document.createElement('button');
+                    btn.classList.add('option-btn');
+                    btn.textContent = opcion;
+                    btn.onclick = () => verificarRespuesta(index, btn);
+                    opcionesEl.appendChild(btn);
+                });
+            }
+        }
+
+        function verificarRespuesta(seleccion, botonSeleccionado) {
+            const actual = preguntas[indiceActual];
+            const botones = opcionesEl.querySelectorAll('.option-btn');
+
+            botones.forEach(btn => btn.disabled = true);
+
+            if (seleccion === actual.correcta) {
+                botonSeleccionado.classList.add('correct');
+                puntuacion++;
+            } else {
+                botonSeleccionado.classList.add('wrong');
+                botones[actual.correcta].classList.add('correct');
+            }
+
+            btnSiguiente.style.display = 'inline-block';
+        }
+
+        function siguientePregunta() {
+            indiceActual++;
+            if (indiceActual < preguntas.length) {
+                cargarPregunta();
+            } else {
+                mostrarResultado();
+            }
+        }
+
+        function mostrarResultado() {
+            const totalPreguntas = preguntas.filter(p => p.tipo === "pregunta").length;
+            quizBox.innerHTML = `
+                <div class="category-badge">¡Juego Terminado! 🎉</div>
+                <h2 style="margin: 15px 0; color: #ff8fab;">Acertaste ${puntuacion} de ${totalPreguntas}</h2>
+                <p style="line-height: 1.6; color: #e0e0e0; margin-bottom: 20px;">
+                    Sin importar el puntaje, lo mejor es seguir construyendo recuerdos juntos hasta llegar a nuestro rancho. ¡Te quiero muchísimo, Anny! ❤️
+                </p>
+                <button class="next-btn" onclick="location.reload()">Jugar otra vez 🔄</button>
+            `;
+        }
+
+        window.addEventListener('mousemove', (e) => {
+            if (Math.random() < 0.25) {
+                const heart = document.createElement('div');
+                heart.innerHTML = '❤️';
+                heart.classList.add('mini-heart');
+                heart.style.left = `${e.clientX}px`;
+                heart.style.top = `${e.clientY}px`;
+                document.body.appendChild(heart);
+
+                setTimeout(() => {
+                    heart.style.transform = 'translateY(-70px) scale(1.4)';
+                    heart.style.opacity = '0';
+                }, 20);
+
+                setTimeout(() => {
+                    heart.remove();
+                }, 1000);
+            }
+        });
+
+        cargarPregunta();
+    </script>
+
+</body>
+</html>

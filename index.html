@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Rincón de Anny ❤️</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: radial-gradient(circle at top, #1f0a24, #09050d);
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+            overflow-x: hidden;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            z-index: 10;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            letter-spacing: 2px;
+            text-shadow: 0 0 15px #ff4d6d, 0 0 30px #ff1e56;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #ffb3c1;
+            font-size: 1.1rem;
+        }
+
+        .grid-proyectos {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 25px;
+            width: 100%;
+            max-width: 900px;
+            z-index: 10;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 77, 109, 0.3);
+            border-radius: 16px;
+            padding: 25px;
+            text-align: center;
+            backdrop-filter: blur(8px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+            text-decoration: none;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 10px 25px rgba(255, 77, 109, 0.35);
+            border-color: #ff4d6d;
+        }
+
+        .card-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .card h3 {
+            color: #ff8fab;
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+        }
+
+        .card p {
+            color: #e0e0e0;
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+
+        .widget-container {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+
+        .floating-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff4d6d, #c9184a);
+            border: 2px solid #ffb3c1;
+            color: white;
+            font-size: 1.8rem;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(255, 77, 109, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.3s ease;
+        }
+
+        .floating-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .counter-popup {
+            width: 310px;
+            background: rgba(25, 10, 30, 0.95);
+            border: 1px solid #ff4d6d;
+            border-radius: 18px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            display: none;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        .counter-popup.active {
+            display: block;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .popup-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 77, 109, 0.3);
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+
+        .popup-header h4 {
+            color: #ff8fab;
+            font-size: 1.05rem;
+        }
+
+        .close-popup {
+            background: none;
+            border: none;
+            color: #ffb3c1;
+            font-size: 1.3rem;
+            cursor: pointer;
+        }
+
+        .time-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            text-align: center;
+        }
+
+        .time-box {
+            background: rgba(255, 77, 109, 0.15);
+            border: 1px solid rgba(255, 77, 109, 0.4);
+            border-radius: 10px;
+            padding: 10px 4px;
+        }
+
+        .time-box span {
+            display: block;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #ffffff;
+            text-shadow: 0 0 8px #ff4d6d;
+        }
+
+        .time-box small {
+            font-size: 0.7rem;
+            color: #ffb3c1;
+            text-transform: uppercase;
+        }
+
+        .popup-footer {
+            margin-top: 12px;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #d8a7b1;
+        }
+
+        .mini-heart {
+            position: fixed;
+            color: #ff4d6d;
+            font-size: 18px;
+            pointer-events: none;
+            user-select: none;
+            transition: all 1s ease-out;
+            z-index: 999;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Para Anny ❤️</h1>
+        <p class="subtitle">Una colección de detalles y juegos hechos solo para ti</p>
+    </header>
+
+    <main class="grid-proyectos">
+
+        <a href="carta.html" class="card">
+            <div class="card-icon">💌</div>
+            <h3>Carta de Amor</h3>
+            <p>Haz clic para abrir el sobre.</p>
+        </a>
+
+        <a href="corazon.html" class="card">
+            <div class="card-icon">💖</div>
+            <h3>Corazón Latiente</h3>
+            <p>El primer código que hice pensando en ti.</p>
+        </a>
+
+        <a href="juego1.html" class="card">
+            <div class="card-icon">🎮</div>
+            <h3>Próximo Juego</h3>
+            <p>Aquí pondré el minijuego que estoy programando para ti.</p>
+        </a>
+        
+        <a href="trivia.html" class="card">
+            <div class="card-icon">🧩</div>
+            <h3>¿Cuánto nos conocemos?</h3>
+            <p>Un pequeño quiz sobre nosotros.</p>
+        </a>
+
+        <a href="puzzle.html" class="card">
+            <div class="card-icon">🧩</div>
+            <h3>Arma nuestro recuerdo</h3>
+            <p>Un pequeño rompecabezas con una foto nuestra.</p>
+        </a>
+
+        <a href="musica.html" class="card">
+            <div class="card-icon">🎵</div>
+            <h3>Música Especial</h3>
+            <p>Una playlist hecha especialmente para ti y para cuando nos acordemos de nosotros.</p>
+        </a>
+
+        <a href="juego2.html" class="card">
+            <div class="card-icon">🧺</div>
+            <h3>Atrapa Corazones</h3>
+            <p>Junta 1,000 puntos y canjéalos por besos y abrazos.</p>
+        </a>
+
+        <a href="notas.html" class="card">
+            <div class="card-icon">✉️</div>
+            <h3>Ábrela cuando...</h3>
+            <p>Mensajitos guardados para cada momento especial.</p>
+        </a>
+
+        <a href="ruleta.html" class="card">
+            <div class="card-icon">🎡</div>
+            <h3>Ruleta de Citas</h3>
+            <p>Gírala para elegir qué plan o mimo hacemos hoy.</p>
+        </a>
+
+        <a href="capsula.html" class="card">
+            <div class="card-icon">⏳</div>
+            <h3>Cápsula del Tiempo</h3>
+            <p>Nuestras metas, sueños y promesas por cumplir juntos.</p>
+        </a>
+        
+    </main>
+
+    <div class="widget-container">
+        <div class="counter-popup active" id="counterPopup">
+            <div class="popup-header">
+                <h4>Contador de Nuestra historia ❤️</h4>
+                <button class="close-popup" onclick="togglePopup()">&times;</button>
+            </div>
+            <div class="time-grid">
+                <div class="time-box">
+                    <span id="dias">0</span>
+                    <small>Días</small>
+                </div>
+                <div class="time-box">
+                    <span id="horas">0</span>
+                    <small>Horas</small>
+                </div>
+                <div class="time-box">
+                    <span id="minutos">0</span>
+                    <small>Min</small>
+                </div>
+                <div class="time-box">
+                    <span id="segundos">0</span>
+                    <small>Seg</small>
+                </div>
+            </div>
+            <div class="popup-footer">
+                Desde el 20 de Noviembre a las 9:24 PM 🌙🌊
+            </div>
+        </div>
+
+        <button class="floating-btn" onclick="togglePopup()" title="Contador de Nuestra historia">
+            ⏳
+        </button>
+    </div>
+
+    <script>
+        const fechaInicio = new Date(2026, 10, 20, 21, 24, 0);
+
+        function actualizarContador() {
+            const ahora = new Date();
+            const diferencia = ahora - fechaInicio;
+
+            if (diferencia > 0) {
+                const dias = Math.floor(diferencia / (1000 * 60 * 60 * 24));
+                const horas = Math.floor((diferencia / (1000 * 60 * 60)) % 24);
+                const minutos = Math.floor((diferencia / 1000 / 60) % 60);
+                const segundos = Math.floor((diferencia / 1000) % 60);
+
+                document.getElementById('dias').textContent = dias;
+                document.getElementById('horas').textContent = horas < 10 ? '0' + horas : horas;
+                document.getElementById('minutos').textContent = minutos < 10 ? '0' + minutos : minutos;
+                document.getElementById('segundos').textContent = segundos < 10 ? '0' + segundos : segundos;
+            }
+        }
+
+        setInterval(actualizarContador, 1000);
+        actualizarContador();
+
+        function togglePopup() {
+            const popup = document.getElementById('counterPopup');
+            popup.classList.toggle('active');
+        }
+
+        window.addEventListener('mousemove', (e) => {
+            if (Math.random() < 0.25) {
+                const heart = document.createElement('div');
+                heart.innerHTML = '❤️';
+                heart.classList.add('mini-heart');
+                heart.style.left = `${e.clientX}px`;
+                heart.style.top = `${e.clientY}px`;
+                document.body.appendChild(heart);
+
+                setTimeout(() => {
+                    heart.style.transform = 'translateY(-70px) scale(1.4)';
+                    heart.style.opacity = '0';
+                }, 20);
+
+                setTimeout(() => {
+                    heart.remove();
+                }, 1000);
+            }
+        });
+    </script>
+
+</body>
+</html>

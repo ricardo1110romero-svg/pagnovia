@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atrapa Corazones para Anny ❤️</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: radial-gradient(circle at center, #1f0a24, #09050d);
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        h1 {
+            font-size: 2rem;
+            text-shadow: 0 0 15px #ff4d6d;
+            margin-bottom: 6px;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #ffb3c1;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .stats-bar {
+            width: 100%;
+            max-width: 420px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 77, 109, 0.4);
+            border-radius: 15px;
+            padding: 12px 18px;
+            margin-bottom: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .stats-top {
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            color: #ff8fab;
+        }
+
+        .progress-bg {
+            width: 100%;
+            height: 14px;
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 77, 109, 0.5);
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #ff4d6d, #ff8fab);
+            box-shadow: 0 0 12px #ff4d6d;
+            transition: width 0.2s ease;
+        }
+
+        .saved-points-box {
+            width: 100%;
+            max-width: 420px;
+            background: rgba(255, 77, 109, 0.14);
+            border: 1px solid rgba(255, 143, 175, 0.5);
+            border-radius: 14px;
+            padding: 10px 18px;
+            margin-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.95rem;
+        }
+
+        .saved-points-box strong {
+            color: #ff8fab;
+        }
+
+        .saved-points-value {
+            font-size: 1.15rem;
+            font-weight: bold;
+            color: #ffffff;
+            text-shadow: 0 0 10px #ff4d6d;
+        }
+
+        .win-banner {
+            display: none;
+            width: 100%;
+            max-width: 420px;
+            background: linear-gradient(135deg, rgba(255, 77, 109, 0.28), rgba(201, 24, 74, 0.35));
+            border: 1px solid #ff8fab;
+            border-radius: 14px;
+            padding: 12px 16px;
+            margin-bottom: 15px;
+            text-align: center;
+            font-weight: bold;
+            color: #fff0f3;
+            box-shadow: 0 0 20px rgba(255, 77, 109, 0.4);
+        }
+
+        .win-banner.visible {
+            display: block;
+        }
+
+        #game-area {
+            position: relative;
+            width: 100%;
+            max-width: 420px;
+            height: 400px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 2px solid #ff4d6d;
+            border-radius: 18px;
+            box-shadow: 0 0 25px rgba(255, 77, 109, 0.35);
+            overflow: hidden;
+            margin-bottom: 18px;
+            touch-action: none;
+            cursor: none;
+        }
+
+        #basket {
+            position: absolute;
+            bottom: 12px;
+            left: 170px;
+            width: 80px;
+            height: 48px;
+            background: linear-gradient(135deg, #ff4d6d, #c9184a);
+            border: 2px solid #ffb3c1;
+            border-radius: 10px 10px 26px 26px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 0 0 15px rgba(255, 77, 109, 0.7);
+            user-select: none;
+        }
+
+        .falling-heart {
+            position: absolute;
+            font-size: 1.8rem;
+            user-select: none;
+            pointer-events: none;
+            filter: drop-shadow(0 0 8px #ff4d6d);
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        button, .back-btn {
+            background: #ff4d6d;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 25px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+            box-shadow: 0 0 15px rgba(255, 77, 109, 0.4);
+            transition: transform 0.2s, background 0.2s;
+        }
+
+        button:hover, .back-btn:hover {
+            background: #ff1e56;
+            transform: scale(1.05);
+        }
+
+        .reset-btn {
+            background: rgba(255, 77, 109, 0.22);
+            border: 1px solid #ff8fab;
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid #ff4d6d;
+        }
+
+        .shop-box {
+            width: 100%;
+            max-width: 420px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 77, 109, 0.4);
+            border-radius: 18px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .shop-box h3 {
+            color: #ff8fab;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        .reward-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 143, 175, 0.25);
+            padding: 10px 14px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+        }
+
+        .reward-info strong {
+            display: block;
+            font-size: 0.95rem;
+            color: #fff;
+        }
+
+        .reward-info small {
+            color: #ffb3c1;
+        }
+
+        .redeem-btn {
+            padding: 7px 14px;
+            font-size: 0.85rem;
+        }
+
+        .redeem-btn:disabled {
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: none;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .redeemed-list {
+            margin-top: 15px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255, 77, 109, 0.3);
+            font-size: 0.88rem;
+            color: #ffe5ec;
+        }
+
+        .redeemed-list ul {
+            margin-top: 6px;
+            padding-left: 18px;
+        }
+
+        .mini-heart {
+            position: fixed;
+            color: #ff4d6d;
+            font-size: 18px;
+            pointer-events: none;
+            user-select: none;
+            transition: all 1s ease-out;
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Lluvia de Corazones 💖</h1>
+    <p class="subtitle">Mueve el recipiente para atrapar corazones (+20 pts c/u) y canjéalos</p>
+
+    <div class="stats-bar">
+        <div class="stats-top">
+            <span>Progreso: <span id="score">0</span> / 1000</span>
+            <span id="status-text">¡Llena el recipiente!</span>
+        </div>
+        <div class="progress-bg">
+            <div class="progress-fill" id="progress-fill"></div>
+        </div>
+    </div>
+
+    <div class="saved-points-box">
+        <strong>💎 Puntos guardados (no se borran):</strong>
+        <span class="saved-points-value" id="saved-points">0</span>
+    </div>
+
+    <div class="win-banner" id="win-banner">
+        Amor, lo lograste ❤️
+    </div>
+
+    <div id="game-area">
+        <div id="basket">🧺❤️</div>
+    </div>
+
+    <div class="controls">
+        <button id="start-btn" onclick="toggleGame()">Empezar a atrapar ▶️</button>
+        <button class="reset-btn" onclick="reiniciarJuego()">Reiniciar juego 🔄</button>
+        <a href="index.html" class="back-btn">Volver al inicio</a>
+    </div>
+
+    <div class="shop-box">
+        <h3>Canjea tus Puntos Guardados 🎁✨</h3>
+        <div id="rewards-container"></div>
+        <div class="redeemed-list" id="redeemed-history"></div>
+    </div>
+
+    <script>
+        const gameArea = document.getElementById('game-area');
+        const basket = document.getElementById('basket');
+        const scoreEl = document.getElementById('score');
+        const savedPointsEl = document.getElementById('saved-points');
+        const progressFill = document.getElementById('progress-fill');
+        const statusText = document.getElementById('status-text');
+        const startBtn = document.getElementById('start-btn');
+        const winBanner = document.getElementById('win-banner');
+
+        // Progreso de la partida actual vs puntos guardados acumulados
+        let progresoActual = parseInt(localStorage.getItem('progresoJuegoAnny')) || 0;
+        let puntosGuardados = parseInt(localStorage.getItem('puntosGuardadosAnny')) || 0;
+
+        // Migración suave si antes tenías puntosGuardados en 'puntosAnny'
+        if (puntosGuardados === 0 && localStorage.getItem('puntosAnny')) {
+            puntosGuardados = parseInt(localStorage.getItem('puntosAnny')) || 0;
+            localStorage.setItem('puntosGuardadosAnny', puntosGuardados);
+        }
+
+        let canjeados = JSON.parse(localStorage.getItem('premiosAnny')) || [];
+        let metaAlcanzadaEnRonda = progresoActual >= 1000;
+        let jugando = false;
+        let spawnInterval;
+        let animFrame;
+        let corazonesActivos = [];
+
+        const premios = [
+            { nombre: "Beso tierno en el cachete 😘", costo: 200 },
+            { nombre: "Abrazo largo de oso 🧸", costo: 300 },
+            { nombre: "10 minutos de caricias en el pelo ✨", costo: 400 },
+            { nombre: "Beso de 9 segundos en los labios 💋", costo: 600 },
+            { nombre: "Fuzetea de frutos rojos + muchos besos 🍓❤️", costo: 1000 }
+        ];
+
+        function actualizarUI(alcanzoMetaAhora = false) {
+            scoreEl.textContent = progresoActual;
+            savedPointsEl.textContent = puntosGuardados;
+
+            const porcentaje = Math.min((progresoActual / 1000) * 100, 100);
+            progressFill.style.width = `${porcentaje}%`;
+
+            if (progresoActual >= 1000) {
+                statusText.textContent = "¡Recipiente lleno! 🎉";
+                winBanner.classList.add('visible');
+                if (alcanzoMetaAhora) {
+                    alert("Amor, lo lograste ❤️");
+                }
+            } else {
+                statusText.textContent = `${Math.floor(porcentaje)}% lleno`;
+                winBanner.classList.remove('visible');
+            }
+
+            localStorage.setItem('progresoJuegoAnny', progresoActual);
+            localStorage.setItem('puntosGuardadosAnny', puntosGuardados);
+            renderizarPremios();
+        }
+
+        function moverRecipiente(clientX) {
+            const rect = gameArea.getBoundingClientRect();
+            let x = clientX - rect.left - (basket.offsetWidth / 2);
+            if (x < 0) x = 0;
+            if (x > rect.width - basket.offsetWidth) x = rect.width - basket.offsetWidth;
+            basket.style.left = `${x}px`;
+        }
+
+        gameArea.addEventListener('mousemove', (e) => moverRecipiente(e.clientX));
+        gameArea.addEventListener('touchmove', (e) => {
+            moverRecipiente(e.touches[0].clientX);
+        }, { passive: true });
+
+        function crearCorazon() {
+            if (!jugando) return;
+            const heart = document.createElement('div');
+            const iconos = ['❤️', '💖', '💕', '💗'];
+            heart.textContent = iconos[Math.floor(Math.random() * iconos.length)];
+            heart.classList.add('falling-heart');
+            const maxLeft = gameArea.clientWidth - 35;
+            heart.style.left = `${Math.random() * maxLeft}px`;
+            heart.style.top = '-30px';
+            gameArea.appendChild(heart);
+
+            corazonesActivos.push({
+                el: heart,
+                y: -30,
+                speed: 2.5 + Math.random() * 2
+            });
+        }
+
+        function actualizarJuego() {
+            if (!jugando) return;
+
+            const basketRect = basket.getBoundingClientRect();
+
+            for (let i = corazonesActivos.length - 1; i >= 0; i--) {
+                const c = corazonesActivos[i];
+                c.y += c.speed;
+                c.el.style.top = `${c.y}px`;
+
+                const heartRect = c.el.getBoundingClientRect();
+
+                const colision = !(
+                    heartRect.right < basketRect.left ||
+                    heartRect.left > basketRect.right ||
+                    heartRect.bottom < basketRect.top ||
+                    heartRect.top > basketRect.bottom
+                );
+
+                if (colision) {
+                    progresoActual += 20;
+                    puntosGuardados += 20;
+
+                    let alcanzoMetaAhora = false;
+                    if (progresoActual >= 1000 && !metaAlcanzadaEnRonda) {
+                        metaAlcanzadaEnRonda = true;
+                        alcanzoMetaAhora = true;
+                    }
+
+                    actualizarUI(alcanzoMetaAhora);
+                    c.el.remove();
+                    corazonesActivos.splice(i, 1);
+                } else if (c.y > gameArea.clientHeight) {
+                    c.el.remove();
+                    corazonesActivos.splice(i, 1);
+                }
+            }
+
+            animFrame = requestAnimationFrame(actualizarJuego);
+        }
+
+        function toggleGame() {
+            jugando = !jugando;
+            if (jugando) {
+                startBtn.textContent = "Pausar ⏸️";
+                spawnInterval = setInterval(crearCorazon, 750);
+                actualizarJuego();
+            } else {
+                startBtn.textContent = "Continuar ▶️";
+                clearInterval(spawnInterval);
+                cancelAnimationFrame(animFrame);
+            }
+        }
+
+        function reiniciarJuego() {
+            jugando = false;
+            clearInterval(spawnInterval);
+            cancelAnimationFrame(animFrame);
+            startBtn.textContent = "Empezar a atrapar ▶️";
+
+            corazonesActivos.forEach(c => c.el.remove());
+            corazonesActivos = [];
+
+            progresoActual = 0;
+            metaAlcanzadaEnRonda = false;
+            actualizarUI(false);
+        }
+
+        function renderizarPremios() {
+            const container = document.getElementById('rewards-container');
+            container.innerHTML = '';
+
+            premios.forEach((p, idx) => {
+                const div = document.createElement('div');
+                div.classList.add('reward-item');
+                div.innerHTML = `
+                    <div class="reward-info">
+                        <strong>${p.nombre}</strong>
+                        <small>Costo: ${p.costo} puntos</small>
+                    </div>
+                    <button class="redeem-btn" ${puntosGuardados < p.costo ? 'disabled' : ''} onclick="canjear(${idx})">
+                        Canjear
+                    </button>
+                `;
+                container.appendChild(div);
+            });
+
+            const historyEl = document.getElementById('redeemed-history');
+            if (canjeados.length > 0) {
+                historyEl.innerHTML = `<strong>Vales ganados por Anny (muéstraselos a tu niño):</strong><ul>` +
+                    canjeados.map(item => `<li>${item}</li>`).join('') + `</ul>`;
+            } else {
+                historyEl.innerHTML = `<small style="color:#d8a7b1;">Aún no has canjeado ningún premio.</small>`;
+            }
+        }
+
+        function canjear(idx) {
+            const premio = premios[idx];
+            if (puntosGuardados >= premio.costo) {
+                puntosGuardados -= premio.costo;
+                const fecha = new Date().toLocaleDateString('es-MX');
+                canjeados.unshift(`${premio.nombre} (${fecha})`);
+                localStorage.setItem('premiosAnny', JSON.stringify(canjeados));
+                actualizarUI(false);
+                alert(`¡Felicidades amor! Canjeaste: ${premio.nombre}`);
+            }
+        }
+
+        window.addEventListener('mousemove', (e) => {
+            if (Math.random() < 0.25) {
+                const heart = document.createElement('div');
+                heart.innerHTML = '❤️';
+                heart.classList.add('mini-heart');
+                heart.style.left = `${e.clientX}px`;
+                heart.style.top = `${e.clientY}px`;
+                document.body.appendChild(heart);
+                setTimeout(() => {
+                    heart.style.transform = 'translateY(-70px) scale(1.4)';
+                    heart.style.opacity = '0';
+                }, 20);
+                setTimeout(() => heart.remove(), 1000);
+            }
+        });
+
+        actualizarUI(false);
+    </script>
+</body>
+</html>
