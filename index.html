@@ -207,9 +207,92 @@
             transition: all 1s ease-out;
             z-index: 999;
         }
+
+        /* --- Pantalla de bloqueo por contraseña (clave: 20/11/26) --- */
+        #lock-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: radial-gradient(circle at top, #1f0a24, #09050d);
+        }
+        #lock-screen.oculta { display: none; }
+        .lock-card {
+            width: 100%;
+            max-width: 380px;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 77, 109, 0.45);
+            border-radius: 24px;
+            padding: 36px 28px;
+            box-shadow: 0 0 40px rgba(255, 77, 109, 0.25);
+        }
+        .lock-card h2 {
+            font-size: 1.9rem;
+            text-shadow: 0 0 15px #ff4d6d, 0 0 30px #ff1e56;
+            margin-bottom: 10px;
+        }
+        .lock-card p { color: #ffb3c1; margin-bottom: 8px; }
+        .lock-card .lock-hint { font-size: 0.9rem; color: rgba(255, 179, 193, 0.75); margin-bottom: 20px; }
+        .lock-card input {
+            width: 100%;
+            padding: 13px 16px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 77, 109, 0.5);
+            background: rgba(9, 5, 13, 0.8);
+            color: #ffffff;
+            font-size: 1.15rem;
+            text-align: center;
+            letter-spacing: 2px;
+            outline: none;
+            margin-bottom: 14px;
+        }
+        .lock-card input:focus { border-color: #ff4d6d; box-shadow: 0 0 12px rgba(255, 77, 109, 0.5); }
+        .lock-card button {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #ff4d6d, #c9184a);
+            color: #ffffff;
+            font-size: 1.05rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .lock-card button:hover { filter: brightness(1.15); }
+        #lock-error {
+            display: none;
+            color: #ff8fa3;
+            font-size: 0.95rem;
+            margin-top: 14px;
+        }
+        #lock-error.visible { display: block; }
+        .lock-card.shake { animation: lockShake 0.4s ease; }
+        @keyframes lockShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
     </style>
 </head>
 <body>
+
+    <!-- Pantalla de bloqueo por contraseña: pide la clave (20/11/26) antes de mostrar la página. -->
+    <div id="lock-screen">
+        <div class="lock-card" id="lock-card">
+            <div style="font-size: 2.5rem; margin-bottom: 8px;">🔒❤️</div>
+            <h2>El Rincón de Anny</h2>
+            <p>Este rincón es solo para ti 💌</p>
+            <p class="lock-hint">Pista: nuestra fecha 💗</p>
+            <input type="text" id="lock-input" placeholder="20/11/26" autocomplete="off" inputmode="numeric">
+            <button type="button" id="lock-button">Entrar 💕</button>
+            <p id="lock-error">Esa no es la clave, mi amor. Inténtalo de nuevo 💔</p>
+        </div>
+    </div>
+
 
     <header>
         <h1>Para Anny ❤️</h1>
@@ -218,7 +301,7 @@
 
     <main class="grid-proyectos">
 
-        <a href="Carta.html" class="card">
+        <a href="carta.html" class="card">
             <div class="card-icon">💌</div>
             <h3>Carta de Amor</h3>
             <p>Haz clic para abrir el sobre.</p>
@@ -315,6 +398,36 @@
     </div>
 
     <script>
+        // --- Bloqueo por contraseña (clave: 20/11/26, nuestra fecha) ---
+        // Es un bloqueo sencillo para que la página sea solo de Anny, no
+        // seguridad real: la clave está visible en este código.
+        const CLAVES_VALIDAS = ['20/11/26', '20/11/2026', '201126', '20-11-26'];
+        const lockScreen = document.getElementById('lock-screen');
+        const lockCard = document.getElementById('lock-card');
+        const lockInput = document.getElementById('lock-input');
+        const lockError = document.getElementById('lock-error');
+        if (sessionStorage.getItem('anny-acceso') === 'si') {
+            lockScreen.classList.add('oculta');
+        } else {
+            lockInput.focus();
+        }
+        function intentarEntrar() {
+            const clave = lockInput.value.trim();
+            if (CLAVES_VALIDAS.includes(clave)) {
+                sessionStorage.setItem('anny-acceso', 'si');
+                lockScreen.classList.add('oculta');
+            } else {
+                lockError.classList.add('visible');
+                lockCard.classList.remove('shake');
+                void lockCard.offsetWidth; // reinicia la animación
+                lockCard.classList.add('shake');
+                lockInput.value = '';
+                lockInput.focus();
+            }
+        }
+        document.getElementById('lock-button').addEventListener('click', intentarEntrar);
+        lockInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') intentarEntrar(); });
+
         const fechaInicio = new Date(2026, 10, 20, 21, 24, 0);
 
         function actualizarContador() {
